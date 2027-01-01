@@ -11,7 +11,7 @@ A web tool for exploring the structure of Mixed-Integer Programming (MIP) instan
 ## Features
 
 ### Model Viewer
-- **Upload & parse** MPS, LP, AMPL NL and QS files (including `.gz` and `.xz` compressed)
+- **Upload & parse** MPS, LP, AMPL NL, QS and HUBO files (including `.gz` and `.xz` compressed)
 - **Sparse QUBO** uploads (`.qs`, `.qs.gz`, `.qs.xz`) use the one-based Zimpl/BiqMac upper triangle. MIPViz converts them locally to quadratic LP for SCIP, preserving `# ObjectiveOffset` and counting off-diagonal entries twice in the binary quadratic objective.
 - **Objective → Matrix** shows symmetric Q in xᵀQx + cᵀx + d. Hover or select a cell to inspect the full term. For example, 6xy contributes 3 to each mirrored cell. QS files retain their original diagonal.
 - **Quadratic LP** files (`.lp` and `.lp.gz`) support inspection and SCIP solving. Use bracketed terms such as `y + [ x^2 + 2 x * z ] <= 4` in constraints and `y + [ 2 x^2 ] / 2` in objectives. For general nonlinear functions, use AMPL NL.
@@ -20,6 +20,14 @@ A web tool for exploring the structure of Mixed-Integer Programming (MIP) instan
 - **Constraint & variable inspection** with LaTeX rendering
 - **Coefficient range** analysis (objective, bounds, matrix, RHS)
 - **Constraint type classification** across 12 categories
+
+### HUBO Viewer
+- **Term-list uploads** (`.hubo`, also `.gz` and `.xz`) hold a polynomial over binary or spin variables in the HUBO-TL format written by HUES: a `HUBO 1` line, `VAR_TYPE BIN|SPIN`, `N`, `M`, optional `OFFSET`, `INDEX_BASE` and `META` headers, then one `i1 … ik coeff` line per monomial. Repeated indices, repeated monomials and a wrong `M` are accepted and reported beside the view.
+- **Terms × variables** draws the polynomial as a hypergraph incidence matrix: one row per monomial, one column per variable, grouped by degree.
+- **Variable interaction** aggregates the terms shared by each pair of variables. Click a cell to list those terms.
+- **Variable order** can follow the file, group connected components or use Reverse Cuthill–McKee to reduce bandwidth.
+- **Binary and spin** forms convert through s = 1 − 2x, so the same instance can be read in both domains.
+- HUBO files are inspected only. They are not passed to SCIP or HiGHS.
 
 ### Matrix Explorer
 - **Interactive sparsity pattern** visualization with zoom and minimap
@@ -85,7 +93,7 @@ for installation instructions, releases and privacy details.
 [![Open in MIPViz](static/open-in-mipviz.svg)](https://mipviz.mghannam.com/#url=https://raw.githubusercontent.com/coin-or-tools/Data-Sample/master/p0033.mps) [![Open in MIPViz](static/open-in-mipviz-light.svg)](https://mipviz.mghannam.com/#url=https://raw.githubusercontent.com/coin-or-tools/Data-Sample/master/p0033.mps)
 
 Both buttons open COIN-OR’s `p0033.mps`. Replace the URL after `#url=` with
-your model’s direct download link. MIPViz accepts `.lp`, `.mps`, `.nl` and `.qs`, optionally
+your model’s direct download link. MIPViz accepts `.lp`, `.mps`, `.nl`, `.qs` and `.hubo`, optionally
 compressed with `.gz` or `.xz`, up to 64 MiB before and after decompression.
 External models stay out of Recent and clear on reload.
 

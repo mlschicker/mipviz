@@ -5672,3 +5672,172 @@ body.con-marquee-active * {
     #q-panel:not([hidden]) { grid-template-columns: minmax(0, 1fr); padding: 0 12px 14px 0; }
     .q-inspector { padding: 0 0 0 16px; }
 }
+
+/* ── HUBO view ────────────────────────────────────────────────────── */
+
+body.hubo-mode main,
+body.hubo-mode .header-inner {
+    max-width: min(1560px, 96%);
+}
+.hubo-section {
+    --pos: #4ab6ee;
+    --neg: #f28a53;
+}
+.hubo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 20px;
+}
+.hubo-formula { font: 19px var(--font-display); color: var(--text-secondary); margin-top: 2px; }
+.hubo-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 22px; }
+.hubo-controls .btn-ghost { padding: 8px 14px; }
+.hubo-field { display: flex; flex-direction: column; gap: 5px; }
+.hubo-field > span {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+.hubo-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+.hubo-switch button, .hubo-zoom button, .hubo-chip {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 5px 12px;
+    color: var(--text-secondary);
+    font: 500 12px var(--font-body);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.hubo-switch button:hover, .hubo-zoom button:hover { color: var(--text); }
+.hubo-switch button[aria-pressed="true"], .hubo-zoom button, .hubo-chip {
+    background: var(--bg-hover);
+    border-color: var(--border);
+    color: var(--text);
+}
+.hubo-switch button:disabled, .hubo-zoom button:disabled { opacity: 0.4; cursor: default; }
+.hubo-switch button small { font: 400 11px var(--font-mono); color: var(--text-muted); margin-left: 5px; }
+.hubo-switch button small:empty { display: none; }
+.hubo-panel .hubo-switch { background: var(--bg); }
+
+.hubo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) 280px;
+    gap: 16px;
+    align-items: start;
+}
+.hubo-panel {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px 16px;
+    min-width: 0;
+}
+.hubo-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 34px;
+    margin-bottom: 10px;
+}
+.hubo-panel h3 { font: 500 15px var(--font-body); color: var(--text); }
+.hubo-panel h3 small { font: 400 11px var(--font-mono); color: var(--text-muted); margin-left: 8px; }
+.hubo-panel canvas { display: block; width: 100%; }
+#hubo-mat { aspect-ratio: 1; cursor: crosshair; touch-action: none; }
+#hubo-inc { height: 520px; touch-action: none; }
+.hubo-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    min-height: 30px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+.hubo-zoom { display: inline-flex; gap: 5px; }
+.hubo-zoom button { min-width: 29px; padding: 4px 8px; }
+.hubo-chip { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 4px 10px; border-color: var(--accent); }
+.hubo-chip[hidden] { display: none; }
+.hubo-chip b { font-weight: 400; color: var(--text-muted); }
+.hubo-key { display: inline-flex; align-items: center; gap: 5px; }
+.hubo-key i { width: 9px; height: 9px; border-radius: 2px; background: var(--pos); }
+.hubo-key i.neg { background: var(--neg); }
+.hubo-key i.diag { background: color-mix(in srgb, var(--text) 30%, var(--bg)); }
+.hubo-legend { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); }
+#hubo-leg-bar {
+    width: 96px;
+    height: 9px;
+    border-radius: 2px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--pos) 12%, var(--bg)), var(--pos));
+}
+#hubo-leg-bar[data-signed="true"] {
+    background: linear-gradient(to right, var(--neg), color-mix(in srgb, var(--neg) 12%, var(--bg)) 50%,
+        color-mix(in srgb, var(--pos) 12%, var(--bg)) 50%, var(--pos));
+}
+
+.hubo-side { display: flex; flex-direction: column; gap: 16px; }
+.hubo-side dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 12px; }
+.hubo-side dt { color: var(--text-secondary); }
+.hubo-side dd { font-family: var(--font-mono); text-align: right; color: var(--text); overflow-wrap: anywhere; }
+.hubo-degrees { max-height: 300px; overflow-y: auto; }
+.hubo-side table { width: 100%; border-collapse: collapse; font: 12px var(--font-mono); }
+.hubo-side th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-raised);
+    font: 500 10px var(--font-body);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-align: right;
+    padding: 0 0 6px 8px;
+}
+.hubo-side td { text-align: right; padding: 5px 0 5px 8px; border-top: 1px solid var(--border-subtle); white-space: nowrap; }
+.hubo-side th:first-child, .hubo-side td:first-child { text-align: left; padding-left: 0; }
+.hubo-side tr.off td { color: var(--text-muted); }
+.hubo-side label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.hubo-side input[type="checkbox"] { accent-color: var(--accent); }
+.hubo-note { font-size: 11.5px; line-height: 1.5; color: var(--text-muted); margin-top: 10px; }
+
+#hubo-tip {
+    display: none;
+    position: fixed;
+    z-index: 1100;
+    max-width: 340px;
+    padding: 9px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    font: 11px var(--font-mono);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+#hubo-tip.visible { display: block; }
+#hubo-tip strong { display: block; font-weight: 500; font-size: 12px; color: var(--text); margin-bottom: 2px; }
+#hubo-tip span { display: block; }
+#hubo-tip .hint { color: var(--text-muted); margin-top: 4px; }
+
+@media (max-width: 1180px) {
+    .hubo-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .hubo-side { grid-column: 1 / -1; flex-direction: row; }
+    .hubo-side > * { flex: 1; }
+}
+@media (max-width: 760px) {
+    .hubo-grid { grid-template-columns: minmax(0, 1fr); }
+    .hubo-side { flex-direction: column; }
+}

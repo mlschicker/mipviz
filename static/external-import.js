@@ -14,8 +14,8 @@ const modelImport = (() => {
     }
 
     function checkName(name) {
-        if (!/^[^/\\\x00-\x1f]+\.(mps|lp|nl|qs)(\.(gz|xz))?$/i.test(name)) {
-            throw new Error('Expected an .mps, .lp, .nl or .qs filename, optionally ending in .gz or .xz.');
+        if (!/^[^/\\\x00-\x1f]+\.(mps|lp|nl|qs|hubo)(\.(gz|xz))?$/i.test(name)) {
+            throw new Error('Expected an .mps, .lp, .nl, .qs or .hubo filename, optionally ending in .gz or .xz.');
         }
     }
 

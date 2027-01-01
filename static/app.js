@@ -1956,6 +1956,7 @@ async function loadInstanceFromUrl(name) {
 }
 
 if (newUploadBtn) newUploadBtn.addEventListener('click', () => {
+    hubo.hide();
     resultsSection.classList.add('hidden');
     uploadSection.classList.remove('hidden'); heroSection.classList.remove('hidden');
     uploadStatus.classList.add('hidden');
@@ -2023,6 +2024,21 @@ async function uploadFile(file, { external = false } = {}) {
 
     try {
         const source = await modelImport.unpack(file, external);
+        if (/\.hubo$/i.test(source.name)) {
+            // A polynomial over binary or spin variables has no constraint
+            // matrix; it gets its own view instead of the MIP sections.
+            const model = hubo.parse(await source.text(), source.name);
+            const cached = external || await cacheUploadedFile(source);
+            if (!external) addRecent(model.name, 'upload', source.name);
+            history.replaceState(null, '', location.pathname + location.search);
+            document.title = model.name + ' — mipviz';
+            uploadSection.classList.add('hidden'); heroSection.classList.add('hidden');
+            uploadStatus.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            hubo.show(model, source);
+            if (!cached) showToast('Saved for this session only. Browser storage could not save this upload.', 5000);
+            return;
+        }
         const parseFile = /\.qs$/i.test(source.name) ? await qsToLp(source) : source;
         modelData = await API.parseModel(parseFile);
         modelData._qs = /\.qs$/i.test(source.name);
@@ -2065,6 +2081,7 @@ function setStatus(msg, type) {
 }
 
 function showLoadingSkeleton() {
+    hubo.hide();
     uploadSection.classList.add('hidden');
     heroSection.classList.add('hidden');
     resultsSection.classList.remove('hidden');
@@ -2098,6 +2115,7 @@ function showResults() {
     updatePresolvedDownload();
     renderPresolveSummary();
     cliquesImplicationsData = null;
+    hubo.hide();
     uploadSection.classList.add('hidden'); heroSection.classList.add('hidden');
     uploadStatus.classList.add('hidden');
     resultsSection.classList.remove('hidden');
@@ -6423,6 +6441,7 @@ window.addEventListener('popstate', (e) => {
     if (e.state && e.state.instance) {
         loadInstanceFromUrl(e.state.instance);
     } else {
+        hubo.hide();
         resultsSection.classList.add('hidden');
         uploadSection.classList.remove('hidden'); heroSection.classList.remove('hidden');
 
@@ -6502,6 +6521,12 @@ function applyHashFilters(params) {
         }
     });
 })();
+
+// "Try a HUBO example": a generated LABS instance, opened like an upload.
+document.getElementById('try-hubo-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    uploadFile(new File([hubo.write(hubo.labs(20))], 'labs-20.hubo', { type: 'text/plain' }));
+});
 
 // "Try a random instance"
 (function() {

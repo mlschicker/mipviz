@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@11.2.0/dist/css/shepherd.css"/>
-    <link rel="stylesheet" href="./style.css?v=109">
+    <link rel="stylesheet" href="./style.css?v=110">
     <link rel="stylesheet" href="./solver-parameters.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,9 +64,9 @@
                         </svg>
                     </div>
                     <p class="drop-text">Drop your instance file here</p>
-                    <p class="drop-subtext">.mps &middot; .lp &middot; .nl &middot; .qs &middot; gzip and XZ supported</p>
+                    <p class="drop-subtext">.mps &middot; .lp &middot; .nl &middot; .qs &middot; .hubo &middot; gzip and XZ supported</p>
                     <label class="file-label">
-                        <input type="file" id="file-input" accept=".mps,.lp,.nl,.qs,.gz,.xz">
+                        <input type="file" id="file-input" accept=".mps,.lp,.nl,.qs,.hubo,.gz,.xz">
                         <span>or choose a file</span>
                     </label>
                 </div>
@@ -79,6 +79,8 @@
                 <a class="try-instance-btn" href="#parameters=highs">HiGHS parameters</a>
                 <span class="try-example-sep">&middot;</span>
                 <button id="tour-btn" class="try-instance-btn tour-btn" title="Press T">take a tour (t)</button>
+                <span class="try-example-sep">&middot;</span>
+                <a href="#" class="try-instance-btn" id="try-hubo-btn" title="Low autocorrelation binary sequences, n = 20">try a HUBO example</a>
             </div>
         </section>
 
@@ -94,6 +96,97 @@
 
         <div id="upload-status" class="upload-status hidden"></div>
 
+
+        <!-- HUBO Section -->
+        <section id="hubo-section" class="hubo-section hidden">
+            <div class="hubo-top">
+                <div>
+                    <h2 id="hubo-name" class="model-name"></h2>
+                    <div id="hubo-formula" class="hubo-formula"></div>
+                </div>
+                <div class="hubo-controls">
+                    <div class="hubo-field">
+                        <span>Domain</span>
+                        <div class="hubo-switch" id="hubo-domain" role="group" aria-label="Variable domain">
+                            <button data-value="bin">Binary 0/1<small></small></button>
+                            <button data-value="spin">Spin ±1<small></small></button>
+                        </div>
+                    </div>
+                    <div class="hubo-field">
+                        <span>Variable order</span>
+                        <div class="hubo-switch" id="hubo-vars" role="group" aria-label="Variable order">
+                            <button data-value="natural" title="As numbered in the file">Natural</button>
+                            <button data-value="components" title="Connected components, largest first">Components</button>
+                            <button data-value="rcm">RCM</button>
+                        </div>
+                    </div>
+                    <a id="hubo-download" class="btn-ghost">Download .hubo</a>
+                </div>
+            </div>
+
+            <div class="hubo-grid">
+                <div class="hubo-panel">
+                    <div class="hubo-panel-head">
+                        <h3>Terms × variables<small id="hubo-inc-count"></small></h3>
+                        <div class="hubo-switch" id="hubo-terms" role="group" aria-label="Row order within a degree">
+                            <button data-value="shape" title="Terms with the same gaps between their variables stay together">Shape</button>
+                            <button data-value="lex">Lexicographic</button>
+                            <button data-value="coef">Coefficient</button>
+                        </div>
+                    </div>
+                    <canvas id="hubo-inc" aria-label="Incidence matrix: one row per monomial, one column per variable"></canvas>
+                    <div class="hubo-foot">
+                        <span class="hubo-zoom">
+                            <button id="hubo-inc-out" aria-label="Zoom out">−</button>
+                            <button id="hubo-inc-fit">Fit</button>
+                            <button id="hubo-inc-in" aria-label="Zoom in">+</button>
+                        </span>
+                        <span class="hubo-key"><i></i>positive</span>
+                        <span class="hubo-key"><i class="neg"></i>negative</span>
+                        <button class="hubo-chip" id="hubo-pin" hidden><span id="hubo-pin-text"></span><b>✕</b></button>
+                    </div>
+                </div>
+
+                <div class="hubo-panel">
+                    <div class="hubo-panel-head">
+                        <h3>Variable interaction</h3>
+                        <div class="hubo-switch" id="hubo-measure" role="group" aria-label="Cell value">
+                            <button data-value="count" title="Number of terms containing both variables">Terms</button>
+                            <button data-value="abs" title="Sum of |c| over those terms">Σ|c|</button>
+                            <button data-value="sum" title="Sum of c over those terms">Σc</button>
+                        </div>
+                    </div>
+                    <canvas id="hubo-mat" aria-label="Interaction matrix: cell (i, j) aggregates the terms containing both variables"></canvas>
+                    <div class="hubo-foot">
+                        <span class="hubo-zoom">
+                            <button id="hubo-mat-out" aria-label="Zoom out">−</button>
+                            <button id="hubo-mat-fit">Fit</button>
+                            <button id="hubo-mat-in" aria-label="Zoom in">+</button>
+                        </span>
+                        <span class="hubo-legend"><span id="hubo-leg-lo"></span><i id="hubo-leg-bar"></i><span id="hubo-leg-hi"></span></span>
+                        <span class="hubo-key"><i class="diag"></i>diagonal: terms per variable</span>
+                    </div>
+                </div>
+
+                <aside class="hubo-side">
+                    <div class="hubo-panel">
+                        <div class="hubo-panel-head"><h3>Instance</h3></div>
+                        <dl id="hubo-facts"></dl>
+                        <div id="hubo-warnings"></div>
+                    </div>
+                    <div class="hubo-panel">
+                        <div class="hubo-panel-head"><h3>Degrees</h3></div>
+                        <div class="hubo-degrees">
+                            <table>
+                                <thead><tr><th>Degree</th><th>Terms</th><th>Density</th><th>Range</th></tr></thead>
+                                <tbody id="hubo-degrees"></tbody>
+                            </table>
+                        </div>
+                        <p class="hubo-note">Density is the share of the C(n, k) possible monomials of that degree. Unticking a degree removes it from both matrices. In the term view, shade and bar length are relative to the largest |c| of the same degree.</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
 
         <!-- Results Section -->
         <section id="results-section" class="results-section hidden">
@@ -368,11 +461,12 @@
     <script src="./marked.min.js"></script>
     <script src="./nav-search.js?v=2"></script>
     <script src="./vendor/xz-decompress-0.2.3.min.js"></script>
-    <script src="./external-import.js?v=4"></script>
+    <script src="./external-import.js?v=5"></script>
     <script src="./qs.js?v=1"></script>
     <script src="./objective-matrix.js?v=1"></script>
     <script src="./solver-parameters.js?v=4"></script>
-    <script src="./app.js?v=106"></script>
+    <script src="./hubo.js?v=1"></script>
+    <script src="./app.js?v=107"></script>
     <script src="./tableau-gmi.js?v=1"></script>
     <script src="./tableau.js?v=14"></script>
     <script src="./tableau-gmi-ui.js?v=1"></script>
